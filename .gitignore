@@ -1,0 +1,8 @@
+# never commit keys, local work or large payloads
+*.pem
+*.key
+glasshouse-work/
+*.zip
+*.msi
+*.deb
+.DS_Store

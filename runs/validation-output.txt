@@ -1,0 +1,14 @@
+run   technique     det  result  events
+R001  T1110.001     D2   HIT     1
+R002  T1059.001     D1   HIT     5
+R003  T1059.001     D1   HIT     5
+R004  T1047         D3   HIT     2
+R005  T1047         D3   HIT     2
+R006  T1047         D3   HIT     2
+
+hits 6  misses 0
+
+baseline false positives (quiet window, no attacks):
+  D1: 0
+  D2: 0
+  D3: 0

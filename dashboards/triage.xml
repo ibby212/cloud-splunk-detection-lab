@@ -1,0 +1,30 @@
+<dashboard version="1.1" theme="dark">
+  <label>SOC triage: endpoint detections</label>
+  <description>First page an analyst opens: what fired, where, and the exact commands.</description>
+  <row>
+    <panel>
+      <title>Alerts fired (24h)</title>
+      <single><search><query>index=_audit action=alert_fired NOT ss_name="*_ACCELERATE*" | stats count</query><earliest>-24h</earliest><latest>now</latest></search></single>
+    </panel>
+    <panel>
+      <title>Alerts by detection</title>
+      <chart><search><query>index=_audit action=alert_fired | stats count by ss_name | sort - count</query><earliest>-24h</earliest><latest>now</latest></search><option name="charting.chart">bar</option></chart>
+    </panel>
+    <panel>
+      <title>Detections over time</title>
+      <chart><search><query>index=_audit action=alert_fired | timechart span=30m count by ss_name</query><earliest>-24h</earliest><latest>now</latest></search><option name="charting.chart">line</option></chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Latest suspicious command lines (Windows)</title>
+      <table><search><query>index=sysmon EventCode=1 (Image="*\\powershell.exe" OR Image="*\\cmd.exe") (CommandLine="*Encoded*" OR CommandLine="*-e *" OR ParentImage="*WmiPrvSE.exe") | table _time host User ParentImage Image CommandLine | head 20</query><earliest>-24h</earliest><latest>now</latest></search></table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>SSH failures by source IP (Linux)</title>
+      <table><search><query>index=linux sourcetype=linux_secure ("Failed password" OR "Invalid user") | rex "from (?&lt;src_ip&gt;\d+\.\d+\.\d+\.\d+)" | stats count AS failures values(host) AS target by src_ip | sort - failures</query><earliest>-24h</earliest><latest>now</latest></search></table>
+    </panel>
+  </row>
+</dashboard>
