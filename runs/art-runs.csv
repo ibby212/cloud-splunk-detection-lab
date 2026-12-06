@@ -1,2 +1,7 @@
 run_id,date_utc,start_utc,end_utc,host,technique,test_name,tool,expected_detection,notes
 R001,2026-12-06,21:40:46,21:41:46,lin01,T1110.001,SSH password guessing,hydra,D2,40 attempts from splunk01 10.0.0.4
+R002,2026-12-06,21:57:25,21:57:41,win01,T1059.001,PowerShell -EncodedCommand variations,Invoke-AtomicRedTeam,D1,test 15
+R003,2026-12-06,21:57:41,21:57:44,win01,T1059.001,PowerShell -EncodedCommand with encoded args,Invoke-AtomicRedTeam,D1,test 16
+R004,2026-12-06,21:57:44,21:57:45,win01,T1047,WMI execute local process,Invoke-AtomicRedTeam,D3,test 5 parent WmiPrvSE.exe
+R005,2026-12-06,21:57:45,21:57:46,win01,T1047,WMI process via query and encoded command,Invoke-AtomicRedTeam,D3,test 7
+R006,2026-12-06,21:57:46,21:59:56,win01,T1047,WMI obfuscated Win32_Process,Invoke-AtomicRedTeam,D3,test 8

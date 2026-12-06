@@ -1,0 +1,36 @@
+{
+  "title": "SOC triage: endpoint detections",
+  "description": "First page an analyst opens: what fired, where, and the exact commands.",
+  "inputs": {
+    "input_time": {
+      "type": "input.timerange",
+      "title": "Time range",
+      "options": { "token": "tr", "defaultValue": "-24h@h,now" }
+    }
+  },
+  "dataSources": {
+    "ds_fired": { "type": "ds.search", "options": { "query": "index=_audit action=alert_fired | stats count", "queryParameters": { "earliest": "$tr.earliest$", "latest": "$tr.latest$" } }, "name": "Alerts fired" },
+    "ds_by_det": { "type": "ds.search", "options": { "query": "index=_audit action=alert_fired | stats count by ss_name | sort - count" }, "name": "By detection" },
+    "ds_time": { "type": "ds.search", "options": { "query": "index=_audit action=alert_fired | timechart span=1h count by ss_name" }, "name": "Over time" },
+    "ds_cmds": { "type": "ds.search", "options": { "query": "index=sysmon EventCode=1 (Image=\"*\\\\powershell.exe\" OR Image=\"*\\\\cmd.exe\") | table _time host User ParentImage CommandLine | head 20" }, "name": "Latest command lines" },
+    "ds_ssh": { "type": "ds.search", "options": { "query": "index=linux sourcetype=linux_secure (\"Failed password\" OR \"Invalid user\") | rex \"from (?<src_ip>\\d+\\.\\d+\\.\\d+\\.\\d+)\" | stats count AS failures by src_ip | sort - failures" }, "name": "SSH failures by source" }
+  },
+  "visualizations": {
+    "v_fired": { "type": "viz.singlevalue", "title": "Alerts fired", "dataSources": { "primary": "ds_fired" } },
+    "v_by_det": { "type": "viz.bar", "title": "Alerts by detection", "dataSources": { "primary": "ds_by_det" } },
+    "v_time": { "type": "viz.line", "title": "Detections over time", "dataSources": { "primary": "ds_time" } },
+    "v_cmds": { "type": "viz.table", "title": "Latest suspicious command lines", "dataSources": { "primary": "ds_cmds" } },
+    "v_ssh": { "type": "viz.table", "title": "SSH failures by source IP", "dataSources": { "primary": "ds_ssh" } }
+  },
+  "layout": {
+    "type": "absolute",
+    "options": { "width": 1200, "height": 900 },
+    "structure": [
+      { "item": "v_fired", "type": "block", "position": { "x": 0, "y": 0, "w": 300, "h": 200 } },
+      { "item": "v_by_det", "type": "block", "position": { "x": 300, "y": 0, "w": 450, "h": 200 } },
+      { "item": "v_time", "type": "block", "position": { "x": 750, "y": 0, "w": 450, "h": 200 } },
+      { "item": "v_cmds", "type": "block", "position": { "x": 0, "y": 200, "w": 1200, "h": 350 } },
+      { "item": "v_ssh", "type": "block", "position": { "x": 0, "y": 550, "w": 1200, "h": 300 } }
+    ]
+  }
+}
