@@ -1,0 +1,10 @@
+# D1 Suspicious PowerShell
+# MITRE: T1059.001 (PowerShell), T1027 (obfuscation)
+# Data source: index=sysmon, Sysmon Event ID 1 (process creation)
+# Idea: PowerShell launched with encoded, hidden or download-and-run arguments
+# Known false positives: none seen in the baseline window. Tune by exact ParentImage if cloud-init or SSM agent appears.
+index=sysmon EventCode=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+  (CommandLine="*-enc *" OR CommandLine="*-EncodedCommand*" OR CommandLine="*FromBase64String*"
+   OR CommandLine="*DownloadString*" OR CommandLine="*Invoke-Expression*" OR CommandLine="*IEX(*"
+   OR CommandLine="*-ExecutionPolicy Bypass*" OR CommandLine="*-w hidden*" OR CommandLine="*-WindowStyle Hidden*")
+| table _time host User ParentImage CommandLine

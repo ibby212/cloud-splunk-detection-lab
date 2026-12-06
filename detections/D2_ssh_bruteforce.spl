@@ -1,0 +1,12 @@
+# D2 SSH brute force
+# MITRE: T1110.001 (password guessing)
+# Data source: index=linux, sourcetype=linux_secure (auth.log)
+# Idea: 10 or more failed logins from one source IP inside a 5-minute bucket.
+#       Both "Failed password ... from IP" and "Invalid user ... from IP" carry the IP after "from".
+# Known false positives: a user mistyping a password a few times stays well under 10.
+index=linux sourcetype=linux_secure ("Failed password" OR "Invalid user")
+| rex "from (?<src_ip>\d+\.\d+\.\d+\.\d+)"
+| bin _time span=5m
+| stats count AS failures values(host) AS target BY _time src_ip
+| where failures >= 10
+| sort - failures

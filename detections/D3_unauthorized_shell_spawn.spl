@@ -1,0 +1,11 @@
+# D3 Shell launched by an unusual parent
+# MITRE: T1047 (WMI), T1059.003 (Windows command shell)
+# Data source: index=sysmon, Sysmon Event ID 1 (process creation)
+# Idea: cmd/powershell whose parent is a process that almost never opens a shell
+#       (WMI provider host, IIS worker, Office apps, script hosts)
+# Known false positives: none in the baseline. These parent-child pairs are rare in normal use.
+index=sysmon EventCode=1 (Image="*\\cmd.exe" OR Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
+  (ParentImage="*\\WmiPrvSE.exe" OR ParentImage="*\\w3wp.exe" OR ParentImage="*\\winword.exe"
+   OR ParentImage="*\\excel.exe" OR ParentImage="*\\mshta.exe" OR ParentImage="*\\wscript.exe"
+   OR ParentImage="*\\cscript.exe")
+| table _time host User ParentImage Image CommandLine
