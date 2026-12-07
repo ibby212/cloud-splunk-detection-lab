@@ -57,6 +57,7 @@ only through an SSH tunnel, so it is never exposed to the internet.
 4. **Attacks:** Atomic Red Team and hydra, each run logged to the CSV.
 5. **Automation:** [scripts/validate_detections.py](scripts/validate_detections.py) scores the detections through Splunk's REST API. It keeps working after the trial ends, because it runs the searches itself instead of relying on alert actions.
 6. **Dashboard:** [dashboards/triage.xml](dashboards/triage.xml).
+7. **Runbooks:** [runbooks/](runbooks/) tell a Tier-1 analyst how to triage each detection, its false positives, and first containment steps.
 
 ## Safe handling
 
