@@ -69,5 +69,4 @@ credentials, IPs or account numbers are in this repository.
 
 ## Status
 
-Core endpoint SIEM (Sessions 1 to 4) is complete: 2026-12-06. Still to come: AWS CloudTrail
-detections, an AI triage assistant, and a backup-and-recovery drill.
+Complete: 2026-12-06.
