@@ -26,9 +26,11 @@ code straight from the internet without saving a file.
 
 ## Is it a false positive?
 - Admin automation and software deployment tools sometimes use `-ExecutionPolicy Bypass`
-  on their own signed scripts. The rule already excludes the lab's build scripts by path.
-- If you confirm a new benign source, add a precise exclusion (exact `ParentImage` or
-  script path) to the rule and note it in the rule header. Do not remove the whole check.
+  on their own scripts. The rule allowlists only the lab's setup script
+  (`C:\lab\install_win_endpoint.ps1` run with `-File`), and still alerts if that command
+  line also has an encoding, download or hidden-window option.
+- If you confirm a new benign source, add a precise exclusion (exact script path run
+  with `-File`, never a folder name) to the rule and note it in the rule header. Do not remove the whole check.
 
 ## Containment (confirmed malicious)
 1. If it downloaded a second stage: isolate the host from the network.

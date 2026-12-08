@@ -2,14 +2,21 @@
 # MITRE: T1059.001 (PowerShell), T1027 (obfuscation)
 # Data source: index=sysmon, Sysmon Event ID 1 (process creation)
 # Idea: PowerShell launched with encoded, hidden or download-and-run arguments.
-# Tuning: the lab's own build automation runs signed .ps1 files from C:\lab with
-#   -ExecutionPolicy Bypass. That is benign and known, so it is excluded by path.
-#   A real analyst whitelists known admin automation the same way. Everything the
-#   attacker did (encoded commands, download cradles) still matches.
+# Tuning: the lab's setup script runs as
+#   powershell -ExecutionPolicy Bypass -File C:\lab\install_win_endpoint.ps1
+#   It is benign and known, so it is allowlisted, but only that exact script run
+#   with -File, and only when the same command line has no encoding, download,
+#   -Command or hidden-window option.
+# Change 2026-12-08: the first version excluded any command line containing \lab\,
+#   so an attacker could skip the rule by running from any folder named "lab".
+#   Residual risk: someone with admin rights could edit the allowlisted script itself.
+#   Mitigation is outside the rule: only administrators can write to C:\lab.
 index=sysmon EventCode=1 (Image="*\\powershell.exe" OR Image="*\\pwsh.exe")
   (CommandLine="*-enc *" OR CommandLine="*-EncodedCommand*" OR CommandLine="*EncodedArguments*"
    OR CommandLine="*FromBase64String*" OR CommandLine="*DownloadString*" OR CommandLine="*Invoke-Expression*"
    OR CommandLine="*IEX(*" OR CommandLine="* -e *" OR CommandLine="*-ExecutionPolicy Bypass*"
    OR CommandLine="*-w hidden*" OR CommandLine="*-WindowStyle Hidden*")
-| search NOT CommandLine="*\\lab\\*"
+| eval known_setup=if(match(CommandLine, "(?i)-File\\s+\"?C:\\\\lab\\\\install_win_endpoint\\.ps1\"?(\\s|$)"), 1, 0)
+| eval risky=if(match(CommandLine, "(?i)(-enc|-e\\s|encodedcommand|encodedarguments|frombase64string|downloadstring|invoke-expression|iex\\s*\\(|-w(indowstyle)?\\s+hidden|-c(ommand)?\\s)"), 1, 0)
+| where NOT (known_setup=1 AND risky=0)
 | table _time host User ParentImage CommandLine
